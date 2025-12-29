@@ -1,0 +1,100 @@
+<%- include('partials/_header') %>
+<%- include('partials/_navbar', { festName: festName, user: currentUser }) %>
+
+<main class="max-w-7xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Page Header -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-extrabold text-gray-900">Uploaded Tracks</h1>
+        <!-- Search Box -->
+        <div>
+            <label for="searchTrack" class="sr-only">Search Tracks</label>
+            <input type="text" id="searchTrack" 
+                   class="appearance-none relative block px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                   placeholder="Search by name, college, event...">
+        </div>
+    </div>
+    
+    <!-- Tracks List -->
+    <div class="bg-white shadow overflow-hidden rounded-lg">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Coordinator / College</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">File Name</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="trackTableBody" class="bg-white divide-y divide-gray-200">
+                    <% tracks.forEach(track => { %>
+                        <tr class="track-row">
+                            <!-- Column 1: Coordinator / College -->
+                            <td class="px-6 py-4 whitespace-nowrap searchable">
+                                <% if (track.registration) { %>
+                                    <div class="text-sm font-medium text-gray-900"><%= track.registration.coordinatorName %></div>
+                                    <div class="text-sm text-gray-500"><%= track.registration.collegeName %></div>
+                                    <div class="text-xs text-indigo-600"><%= track.registration.uniqueEntryId %></div>
+                                <% } else { %>
+                                    <div class="text-sm font-medium text-red-500">Registration Deleted</div>
+                                <% } %>
+                            </td>
+                            
+                            <!-- Column 2: Event -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 searchable">
+                                <!-- track.registration.event se data aa raha hai -->
+                                <%= (track.registration && track.registration.event) ? track.registration.event.name : 'Event Not Found' %>
+                            </td>
+
+                            <!-- Column 3: File Name -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 searchable">
+                                <%= track.fileName %>
+                            </td>
+                            
+                            <!-- Column 4: Action -->
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                                <a href="<%= track.fileUrl %>" 
+                                   target="_blank" 
+                                   download="<%= track.fileName %>"
+                                   class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                                    Download
+                                </a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    <% if (tracks.length === 0) { %>
+                        <tr>
+                            <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">
+                                No tracks uploaded yet.
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Live Filter Script -->
+<script>
+    document.getElementById('searchTrack').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelectorAll('#trackTableBody tr.track-row');
+
+        rows.forEach(row => {
+            let cells = row.querySelectorAll('.searchable');
+            let found = false;
+            
+            cells.forEach(cell => {
+                let text = cell.textContent || cell.innerText;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    found = true;
+                }
+            });
+
+            if (found) { row.style.display = ""; } 
+            else { row.style.display = "none"; }
+        });
+    });
+</script>

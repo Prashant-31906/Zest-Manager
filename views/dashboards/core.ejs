@@ -1,0 +1,69 @@
+<div class="space-y-8">
+    <!-- Welcome Header -->
+    <div>
+        <h1 class="text-4xl font-extrabold text-gray-900">Core Admin Dashboard</h1>
+        <p class="mt-2 text-lg text-gray-600">
+            Hello, <span class="font-bold text-indigo-600"><%= user.name %></span>. You can manage the entire fest from here.
+        </p>
+    </div>
+
+    <!-- Stats Section -->
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Fest at a Glance</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200"><h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Registrations</h3><p class="mt-2 text-4xl font-extrabold text-indigo-600">0</p></div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200"><h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Check-ins</h3><p class="mt-2 text-4xl font-extrabold text-green-600">0</p></div>
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200"><h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Revenue</h3><p class="mt-2 text-4xl font-extrabold text-gray-900">₹0</p></div>
+        </div>
+    </div>
+
+    <!-- Admin Controls: Action Cards -->
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Admin Controls</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            
+            <a href="/registrations" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-indigo-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 text-blue-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">All Registrations</h3>
+                <p class="mt-1 text-sm text-gray-600">View and check-in all pre-fest participants.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-blue-600 group-hover:text-blue-700">Open Panel &rarr;</span>
+            </a>
+
+            <a href="/manage-users" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-indigo-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">Manage User Roles</h3>
+                <p class="mt-1 text-sm text-gray-600">Assign roles (stage, registration) to committee members.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-indigo-600 group-hover:text-indigo-700">Manage Roles &rarr;</span>
+            </a>
+
+            <a href="/manage-events" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-indigo-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-purple-100 text-purple-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">Manage Events</h3>
+                <p class="mt-1 text-sm text-gray-600">Create new events (e.g., Solo Dance) and set their prices.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-purple-600 group-hover:text-purple-700">Manage Events &rarr;</span>
+            </a>
+
+            <a href="/register-spot" class="bg-white p-6 rounded-xl shadow-lg border border-green-300 hover:shadow-xl hover:border-green-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">+ Add On-Spot</h3>
+                <p class="mt-1 text-sm text-gray-600">Add new participants at the desk (Cash/Digital).</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-green-600 group-hover:text-green-700">Open Desk Panel &rarr;</span>
+            </a>
+            
+            <a href="/spot-registrations" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-indigo-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 text-gray-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">On-Spot List</h3>
+                <p class="mt-1 text-sm text-gray-600">View (Cash/Digital) registrations made at the desk.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-gray-600 group-hover:text-gray-700">View List &rarr;</span>
+            </a>
+            
+            <a href="/manage-documents" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-indigo-500 transition-all duration-200 group">
+                <div class="flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 text-blue-600"><svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
+                <h3 class="mt-4 text-xl font-bold text-gray-900">Manage Public Docs</h3>
+                <p class="mt-1 text-sm text-gray-600">Upload Rulebook, Schedule, and Room Allotments here.</p>
+                <span class="mt-4 inline-block text-sm font-semibold text-blue-600 group-hover:text-blue-700">Upload Docs &rarr;</span>
+            </a>
+            
+        </div>
+    </div>
+</div>

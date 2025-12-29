@@ -1,0 +1,250 @@
+<%- include('partials/_header') %>
+<%- include('partials/_navbar', { festName: festName, user: currentUser }) %>
+
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <div>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        On-Spot Registration
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        Registration Desk Only. Participant will be auto checked-in.
+      </p>
+    </div>
+    
+    <form id="spot-form" action="/register-spot-cash" method="POST" class="mt-8 space-y-6">
+        
+        <!-- Coordinator Details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Coordinator Name</label>
+                <input type="text" id="coordinatorName" name="coordinatorName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">College Name</label>
+                <input type="text" id="collegeName" name="collegeName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Phone No</label>
+                <input type="tel" id="phone" name="phone" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Email ID</label>
+                <input type="email" id="email" name="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+            </div>
+        </div>
+
+        <!-- Participant Details -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Number of Participants</label>
+            <input type="number" id="participantsCount" name="participantsCount" min="1" value="1" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Participants Names (Comma separated)</label>
+            <textarea id="participantsNames" name="participantsNames" rows="2" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+        </div>
+
+        <!-- Event Selection -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Select Event</label>
+            <select id="eventId" name="eventId" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                <option value="" data-price="0" disabled selected>-- Select Event --</option>
+                <% allEvents.forEach(event => { %>
+                    <option value="<%= event._id %>" data-price="<%= event.price %>" data-day="<%= event.day %>">
+                        <%= event.name %> (<%= event.day %>) - Base Price: Rs. <%= event.price %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <!-- Price Display & EDITABLE AMOUNT -->
+        <div id="price-section" class="bg-indigo-50 p-4 rounded-lg border border-indigo-200 hidden">
+            <p class="text-sm text-indigo-700 font-medium mb-1">System Calculated Price:</p>
+            <p id="calc-price-display" class="text-lg font-bold text-gray-700">Rs. 0</p>
+            <p id="price-message" class="text-xs text-gray-500 mb-4"></p>
+            
+            <label class="block text-sm font-bold text-gray-900">Final Amount to Collect (Editable):</label>
+            <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">Rs.</span>
+                </div>
+                <input type="number" name="amountPaid" id="amountPaid" required class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 sm:text-lg border-gray-300 rounded-md" placeholder="0">
+            </div>
+            <p class="text-xs text-gray-500 mt-1">You can change this amount for discounts or extra charges.</p>
+        </div>
+
+        <p id="status-msg" class="text-center text-sm"></p>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-2 gap-4">
+            <button id="cash-pay-btn" type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                Pay with Cash
+            </button>
+            <button id="qr-pay-btn" type="button" class="w-full flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                Generate QR (Digital)
+            </button>
+        </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const eventSelect = document.getElementById('eventId');
+    const participantsInput = document.getElementById('participantsCount');
+    const priceSection = document.getElementById('price-section');
+    const calcPriceDisplay = document.getElementById('calc-price-display');
+    const amountInput = document.getElementById('amountPaid'); 
+    const priceMessage = document.getElementById('price-message');
+    const cashPayBtn = document.getElementById('cash-pay-btn');
+    const qrPayBtn = document.getElementById('qr-pay-btn');
+    const statusMsg = document.getElementById('status-msg');
+
+    const ON_SPOT_FEE = 50; 
+
+    [eventSelect, participantsInput].forEach(item => {
+        item.addEventListener('change', calculatePrice);
+        item.addEventListener('input', calculatePrice);
+    });
+
+    function calculatePrice() {
+        const selectedEvent = eventSelect.options[eventSelect.selectedIndex];
+        const basePrice = parseFloat(selectedEvent.getAttribute('data-price')) || 0;
+        const day = selectedEvent.getAttribute('data-day');
+        const eventName = selectedEvent.text.split(' (')[0];
+        const participants = parseInt(participantsInput.value) || 0;
+
+        if (basePrice === 0 || participants === 0) {
+            priceSection.classList.add('hidden');
+            return;
+        }
+
+        let calculatedAmount = 0;
+        let message = "";
+
+        if (eventName === "Battle of Bands (Minerva)") {
+            calculatedAmount = 1000;
+            message = "Fixed price for Battle of Bands.";
+            participantsInput.value = 1; 
+        } else {
+            let onSpotPricePerParticipant = basePrice + ON_SPOT_FEE;
+            if (day === 'Day 1' && onSpotPricePerParticipant < 150) onSpotPricePerParticipant = 150;
+            if (day === 'Day 2' && onSpotPricePerParticipant < 250) onSpotPricePerParticipant = 250;
+            
+            calculatedAmount = onSpotPricePerParticipant * participants;
+            message = `(Base: ${basePrice} + Spot Fee: ${ON_SPOT_FEE}) x ${participants}`;
+        }
+
+        calcPriceDisplay.innerText = `Rs. ${calculatedAmount}`;
+        priceMessage.innerText = message;
+        
+        // Auto-fill editable field
+        amountInput.value = calculatedAmount;
+        
+        priceSection.classList.remove('hidden');
+    }
+
+    // --- QR/DIGITAL PAYMENT LOGIC ---
+    qrPayBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(document.getElementById('spot-form'));
+        const finalAmount = parseFloat(document.getElementById('amountPaid').value);
+
+        const regData = {
+            coordinatorName: formData.get('coordinatorName'),
+            collegeName: formData.get('collegeName'),
+            phone: formData.get('phone'),
+            email: formData.get('email'),
+            participantsCount: parseInt(formData.get('participantsCount')),
+            participantsNames: formData.get('participantsNames'),
+            eventId: formData.get('eventId'),
+            amount: finalAmount 
+        };
+
+        if (!regData.coordinatorName || !regData.eventId || isNaN(regData.amount) || regData.amount <= 0) {
+            statusMsg.innerText = "Please fill all details and ensure valid amount.";
+            statusMsg.className = "text-center text-sm text-red-600";
+            return;
+        }
+        
+        cashPayBtn.disabled = true;
+        qrPayBtn.disabled = true;
+        qrPayBtn.innerText = "Generating...";
+        statusMsg.innerText = "";
+
+        try {
+            // 1. Create Order with custom amount
+            const orderRes = await fetch('/create-spot-order', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    eventId: regData.eventId, 
+                    amount: regData.amount 
+                })
+            });
+            
+            const contentType = orderRes.headers.get("content-type");
+            if (!contentType || !contentType.includes("application/json")) {
+                 throw new Error("Server Error: Received HTML instead of JSON.");
+            }
+
+            const orderData = await orderRes.json();
+            if(orderData.error) throw new Error(orderData.error);
+            
+            // 2. Razorpay Options
+            const options = {
+                key: '<%= razorpayKeyId %>',
+                amount: orderData.amount, 
+                currency: 'INR',
+                name: 'On-Spot Payment',
+                description: `Custom Amount: Rs. ${regData.amount}`,
+                order_id: orderData.id, 
+                prefill: { 
+                    name: regData.coordinatorName, 
+                    email: regData.email, 
+                    contact: regData.phone 
+                },
+                theme: { color: '#16A34A' },
+                
+                handler: async function (response) {
+                    statusMsg.innerText = 'Verifying...';
+                    regData.razorpay_payment_id = response.razorpay_payment_id;
+                    regData.razorpay_order_id = response.razorpay_order_id;
+                    regData.razorpay_signature = response.razorpay_signature;
+                    regData.source = 'spot';
+
+                    const verifyRes = await fetch('/verify-spot-payment', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(regData)
+                    });
+                    const verifyData = await verifyRes.json();
+                    
+                    if(verifyData.success) {
+                        window.location.href = `/spot-success/${verifyData.registrationId}`;
+                    } else {
+                        throw new Error('Verification failed');
+                    }
+                },
+                modal: {
+                    ondismiss: function() {
+                        cashPayBtn.disabled = false;
+                        qrPayBtn.disabled = false;
+                        qrPayBtn.innerText = 'Generate QR (Digital)';
+                        statusMsg.innerText = 'Payment Cancelled';
+                        statusMsg.className = "text-center text-sm text-red-600";
+                    }
+                }
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+
+        } catch (err) {
+            statusMsg.innerText = err.message;
+            statusMsg.className = "text-center text-sm text-red-600";
+            cashPayBtn.disabled = false;
+            qrPayBtn.disabled = false;
+            qrPayBtn.innerText = 'Generate QR (Digital)';
+        }
+    });
+</script>
+

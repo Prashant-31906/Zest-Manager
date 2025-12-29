@@ -1,0 +1,56 @@
+<%- include('partials/_header') %>
+
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="font-bold text-xl text-blue-600">FestCoord</span>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <!-- 
+                    Yeh 'user' variable hum route/index.js ke 
+                    GET /create-fest route se pass kar rahe hain
+                -->
+                <span class="mr-4 text-gray-700">Welcome, <%= user.name %></span>
+                <a href="/auth/logout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-sm font-medium">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <!-- 
+        Humne min-h-screen add kiya hai taaki yeh content 
+        center mein dikhe pure page par
+    -->
+    <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8" style="min-height: calc(100vh - 64px);"> <!-- 64px navbar ki height hai -->
+        <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-lg shadow-lg text-center">
+            
+            <h1 class="text-3xl font-bold text-gray-900">Create Your Fest</h1>
+            <p class="text-gray-600">
+                Aap is system ke pehle admin banne wale hain. Fest ka naam create karein.
+            </p>
+
+            <!-- Yeh form POST /create-fest route par data bhejega -->
+            <form action="/create-fest" method="POST" class="mt-8 space-y-6">
+                <div>
+                    <label for="festName" class="sr-only">Fest Name</label>
+                    <input id="festName" name="festName" type="text" required 
+                           class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" 
+                           placeholder="e.g., ZEST 2025">
+                </div>
+                
+                <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Create Fest & Become Admin
+                </button>
+            </form>
+
+        </div>
+    </div>
+</main>
+
+<%- include('partials/_footer') %>

@@ -1,0 +1,111 @@
+<%- include('../partials/_header') %>
+
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex justify-between h-16"><div class="flex"><div class="flex-shrink-0 flex items-center"><span class="font-bold text-xl text-blue-600">Your ID Card</span></div></div><div class="flex items-center"><a href="/" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">&larr; Home</a></div></div></div>
+</nav>
+
+<div class="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md mx-auto space-y-6">
+    
+    <!-- --- YEH HAI AAPKA DIGITAL ID CARD UI --- -->
+    <!-- ID 'pdf-content' zaroori hai -->
+    <div id="pdf-content" class="bg-white rounded-2xl shadow-2xl overflow-hidden border-4 border-indigo-600">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-center">
+            <h1 class="text-3xl font-extrabold text-white">ZEST 2K25</h1>
+            <h2 class="text-xl font-bold text-yellow-300">HUNGAMA</h2>
+            <p class="text-sm font-medium text-white text-opacity-90">PARTICIPANT ID CARD</p>
+        </div>
+        
+        <!-- Body -->
+        <div class="p-6">
+            <!-- Photo -->
+            <div class="flex justify-center">
+                <img class="w-40 h-40 rounded-full border-4 border-gray-200 shadow-lg object-cover" 
+                     src="<%= idCard.photoUrl %>" 
+                     alt="Participant Photo">
+            </div>
+            
+            <!-- Details -->
+            <div class="text-center mt-4">
+                <h3 class="text-3xl font-bold text-gray-900"><%= idCard.participantName %></h3>
+                <p class="text-lg font-medium text-indigo-600"><%= idCard.registration.collegeName %></p>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="space-y-2">
+                <div>
+                    <span class="text-xs font-bold text-gray-500 uppercase">Event:</span>
+                    <p class="text-md font-semibold text-gray-800"><%= idCard.registration.event.name %></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-gray-500 uppercase">Day:</span>
+                    <p class="text-md font-semibold text-gray-800"><%= idCard.registration.event.day %></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-gray-500 uppercase">Team Fest ID:</span>
+                    <p class="text-md font-semibold text-gray-800"><%= idCard.festId %></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="bg-gray-100 p-3 text-center">
+            <p class="text-xs text-gray-600">Lingaya's Vidyapeeth, Faridabad</p>
+        </div>
+    </div>
+    <!-- --- ID CARD UI ENDS --- -->
+
+    <!-- Download Button -->
+    <div class="text-center">
+        <button id="download-pdf" class="w-full max-w-md flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+            Download ID Card (PDF)
+        </button>
+    </div>
+    
+  </div>
+</div>
+
+<!-- html2canvas aur jsPDF add karein -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    document.getElementById('download-pdf').addEventListener('click', function() {
+        const { jsPDF } = window.jspdf;
+        const idCardElement = document.getElementById('pdf-content');
+        const participantName = "<%= idCard.participantName.replace(/ /g, '_') %>";
+        const festId = "<%= idCard.festId %>";
+        
+        const btn = this;
+        btn.disabled = true;
+        btn.innerText = 'Generating PDF...';
+
+        html2canvas(idCardElement, {
+            scale: 2, // High resolution
+            useCORS: true // Agar image cross-origin ho (local par zaroori nahi, but safe hai)
+        }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            
+            // PDF ka dimension set karein (ID Card jaisa)
+            const cardWidth = 85.6; // mm (Credit card size)
+            const cardHeight = 53.98; // mm
+            
+            // A4 size par fit karne ke bajaye, custom size banayein
+            const pdf = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: [cardWidth, cardHeight]
+            });
+            
+            pdf.addImage(imgData, 'PNG', 0, 0, cardWidth, cardHeight);
+            pdf.save(`ZEST_ID_Card_${participantName}_${festId}.pdf`);
+            
+            btn.disabled = false;
+            btn.innerText = 'Download ID Card (PDF)';
+        });
+    });
+</script>
+
+<%- include('../partials/_footer') %>

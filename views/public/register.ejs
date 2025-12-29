@@ -1,0 +1,87 @@
+<%- include('../partials/_header') %>
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex"><div class="flex-shrink-0 flex items-center"><span class="font-bold text-xl text-indigo-600">ZEST 2K25 - Registration</span></div></div>
+            <div class="flex items-center"><a href="/" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">&larr; Home</a></div>
+        </div>
+    </div>
+</nav>
+
+<div class="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-2xl border border-gray-200">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Prior Registration Form</h2>
+        <p class="text-sm text-gray-600 mb-6 text-center">
+            Agar aapne Google Form ke through pehle hi payment kar di hai, toh kripya apni details aur payment screenshot yahan upload karein taaki aapka ID Card generate ho sake.
+        </p>
+
+        <form action="/register-prior" method="POST" enctype="multipart/form-data" class="space-y-6">
+            
+            <!-- Basic Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Coordinator Name</label>
+                    <input type="text" name="coordinatorName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">College Name</label>
+                    <input type="text" name="collegeName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Phone No</label>
+                    <input type="tel" name="phone" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email ID</label>
+                    <input type="email" name="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+            </div>
+
+            <hr class="border-gray-200">
+
+            <!-- Participants -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Total Participants</label>
+                <input type="number" name="participantsCount" min="1" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Participant Names (Comma separated)</label>
+                <textarea name="participantsNames" rows="2" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="e.g. Rahul, Simran, Raj"></textarea>
+            </div>
+
+            <hr class="border-gray-200">
+
+            <!-- Event Selection -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Select Event</label>
+                <select name="eventId" required class="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md">
+                    <option value="" disabled selected>-- Select Event --</option>
+                    <% events.forEach(event => { %>
+                        <option value="<%= event._id %>"><%= event.name %> (<%= event.day %>)</option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <!-- Payment Proof Upload -->
+            <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                <h3 class="text-lg font-medium text-yellow-900 mb-2">Payment Verification</h3>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Amount Paid (in Rs.)</label>
+                    <input type="number" name="amountPaid" required placeholder="Enter amount you paid" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Upload Payment Screenshot</label>
+                    <input type="file" name="paymentScreenshot" accept="image/*,application/pdf" required class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <p class="mt-1 text-xs text-gray-500">Jo screenshot google form mein lagaya tha, wahi upload karein.</p>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                Submit & Generate Fest ID
+            </button>
+        </form>
+    </div>
+</div>
+<%- include('../partials/_footer') %>

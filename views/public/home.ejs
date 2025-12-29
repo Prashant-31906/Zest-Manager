@@ -1,0 +1,52 @@
+<%- include('../partials/_header') %>
+
+<!-- Naya Gradient Background -->
+<div class="relative min-h-screen w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 flex items-center justify-center p-4">
+    
+    <div class="absolute inset-0 bg-black opacity-30"></div> <!-- Overlay -->
+    
+    <div class="relative z-10 w-full max-w-3xl text-center bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg rounded-2xl shadow-2xl p-8 md:p-12 border border-white border-opacity-20">
+        
+        <h1 class="text-5xl md:text-7xl font-extrabold text-white shadow-lg">
+            ZEST 2K25
+        </h1>
+        <h2 class="text-3xl md:text-5xl font-bold text-yellow-300 mt-2 shadow-lg" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+            HUNGAMA
+        </h2>
+        
+        <p class="text-lg text-white text-opacity-90 mt-6 max-w-xl mx-auto">
+            Welcome to the official portal for ZEST 2K25 at Lingaya's Vidyapeeth, Faridabad.
+        </p>
+
+        <!-- Navigation Links Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+            
+            <!-- Card 1: Public Registration -->
+            <a href="/register" class="group bg-white bg-opacity-90 hover:bg-opacity-100 text-indigo-700 p-6 rounded-lg shadow-lg transition-all duration-300 hover:scale-105">
+                <h3 class="text-2xl font-bold">Register Now</h3>
+                <p class="mt-1 text-sm text-gray-700">Participants register for the fest here.</p>
+            </a>
+            
+            <!-- Card 2: Committee Login -->
+            <a href="/login" class="group bg-white bg-opacity-90 hover:bg-opacity-100 text-purple-700 p-6 rounded-lg shadow-lg transition-all duration-300 hover:scale-105">
+                <h3 class="text-2xl font-bold">Committee Login</h3>
+                <p class="mt-1 text-sm text-gray-700">For committee member login only.</p>
+            </a>
+            
+            <!-- Card 3: Upload Track -->
+            <a href="/upload-track" class="group bg-white bg-opacity-90 hover:bg-opacity-100 text-gray-800 p-6 rounded-lg shadow-lg transition-all duration-300 hover:scale-105">
+                <h3 class="text-2xl font-bold">Upload Track</h3>
+                <p class="mt-1 text-sm text-gray-700">Upload your audio/video track here.</p>
+            </a>
+            
+            <!-- Card 4: Public Documents -->
+            <a href="/public-documents" class="group bg-white bg-opacity-90 hover:bg-opacity-100 text-gray-800 p-6 rounded-lg shadow-lg transition-all duration-300 hover:scale-105">
+                <h3 class="text-2xl font-bold">Public Documents</h3>
+                <p class="mt-1 text-sm text-gray-700">View Rulebook, schedule, etc.</p>
+            </a>
+            
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/_footer') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/_header') %>
+
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex justify-between h-16"><div class="flex"><div class="flex-shrink-0 flex items-center"><span class="font-bold text-xl text-blue-600">Generate ID Card</span></div></div><div class="flex items-center"><a href="/" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">&larr; Home</a></div></div></div>
+</nav>
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-lg shadow-lg">
+    <div>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        Participant ID Card
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        Please enter your Team Fest ID (from your receipt) to proceed.
+      </p>
+    </div>
+    
+    <form action="/generate-id" method="POST" class="mt-8 space-y-6">
+      
+      <div>
+        <label for="festId" class="block text-sm font-medium text-gray-700">Fest ID</label>
+        <input id="festId" name="festId" type="text" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., FEST-WEB-12345">
+      </div>
+      
+      <div>
+        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          Verify ID
+        </button>
+      </div>
+      
+      <!-- Error/Success Messages -->
+      <% if (error) { %>
+        <p class="text-center text-sm text-red-600"><%= error %></p>
+      <% } %>
+      <% if (message) { %>
+        <p class="text-center text-sm text-green-600"><%= message %></p>
+      <% } %>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/_footer') %>

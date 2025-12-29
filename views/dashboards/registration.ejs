@@ -1,0 +1,45 @@
+<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+        <h1 class="text-3xl font-extrabold text-gray-900">Registration Dashboard</h1>
+        <span class="mt-2 sm:mt-0 px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+            Role: <%= user.role %>
+        </span>
+    </div>
+    
+    <div class="border-t border-gray-200 pt-6 mt-4">
+        <h2 class="text-2xl font-bold text-gray-800">Hello, <%= user.name %>!</h2>
+        <p class="mt-2 text-lg text-gray-600">
+            You are part of the registration committee. Your main job is to check-in participants and handle on-spot registrations.
+        </p>
+
+        <!-- Action Panel -->
+        <div class="mt-8 p-6 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <h3 class="text-xl font-bold text-yellow-900">Registration Desk Tools</h3>
+            <p class="mt-2 text-sm text-yellow-800 mb-4">
+                Use these tools to check-in participants or add new on-spot registrations.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <a href="/registrations" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700">
+                    All Registrations (Check-in)
+                </a>
+                <a href="/register-spot" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700">
+                    + Add On-Spot
+                </a>
+                <a href="/spot-registrations" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-700 hover:bg-gray-800">
+                    View On-Spot List
+                </a>
+            </div>
+        </div>
+        
+        <!-- NAYA ID CARD LINK -->
+        <div class="mt-6 p-6 bg-indigo-50 border border-indigo-200 rounded-lg">
+            <h3 class="text-xl font-bold text-indigo-900">ID Card Generation</h3>
+            <p class="mt-2 text-sm text-indigo-800 mb-4">
+                Checked-in participants ko yeh link (ya iska QR code) provide karein taaki woh apna individual ID card generate kar sakein.
+            </p>
+            <a href="/generate-id" target="_blank" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+                Open ID Card Generator Page
+            </a>
+        </div>
+    </div>
+</div>

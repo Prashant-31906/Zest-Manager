@@ -1,0 +1,45 @@
+<%- include('partials/_header') %>
+<%- include('partials/_navbar', { festName: festName, user: user }) %>
+
+<main class="max-w-7xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    
+    <% if (user.role === 'core') { %>
+        <%- include('dashboards/core', { user: user }) %>
+    
+    <% } else if (user.role === 'registration') { %>
+        <%- include('dashboards/registration', { user: user }) %>
+    
+    <% } else if (user.role === 'stage') { %>
+        <%- include('dashboards/stage', { user: user }) %>
+    
+    <% } else if (user.role === 'certificate') { %>
+        <%- include('dashboards/certificate', { user: user }) %>
+        
+    <% } else if (user.role === 'music') { %>
+        <%- include('dashboards/music', { user: user }) %>
+    
+    <!-- --- NAYE BLOCKS YAHAN HAIN --- -->
+    <% } else if (user.role === 'fashion') { %>
+        <%- include('dashboards/fashion', { user: user }) %>
+
+    <% } else if (user.role === 'anchor') { %>
+        <%- include('dashboards/anchor', { user: user }) %>
+
+    <% } else if (user.role === 'theatre') { %>
+        <%- include('dashboards/theatre', { user: user }) %>
+
+    <% } else if (user.role === 'informals') { %>
+        <%- include('dashboards/informals', { user: user }) %>
+    <!-- --- NAYE BLOCKS END --- -->
+            
+    <% } else if (user.role === 'student') { %>
+        <%- include('dashboards/student', { user: user }) %>
+    
+    <% } else { %>
+        <!-- Baki bache roles ke liye default -->
+        <%- include('dashboards/default', { user: user }) %>
+    <% } %>
+
+</main>
+
+<%- include('partials/_footer') %>

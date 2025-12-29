@@ -1,0 +1,46 @@
+<%- include('partials/_header') %>
+
+<div class="relative min-h-screen flex items-center justify-center bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="absolute inset-0 z-0">
+        <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 opacity-75"></div>
+    </div>
+    
+    <div class="relative z-10 max-w-md w-full space-y-8">
+        <div class="bg-white p-8 sm:p-10 rounded-xl shadow-2xl">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold text-indigo-600">
+                    ZEST 2025
+                </h1>
+                <h2 class="mt-3 text-2xl font-bold text-gray-900">
+                    Committee Login
+                </h2>
+                <p class="mt-2 text-sm text-gray-600">
+                    Sirf college domain email se login karein.
+                </p>
+            </div>
+            
+            <div class="mt-8">
+                <a href="/auth/google" 
+                   class="w-full flex justify-center items-center px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 ease-in-out">
+                    
+                    <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48px" height="48px">
+                        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                        <path fill="#FF3D00" d="M6.306,14.691c-1.645,3.16-2.607,6.79-2.607,10.609c0,3.819,0.962,7.449,2.607,10.609l7.37-5.69C13.111,28.31,12.721,26.223,12.721,24C12.721,21.777,13.111,19.69,13.676,17.801L6.306,14.691z"/>
+                        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-4.821c-1.729,1.17-3.91,1.87-6.219,1.87c-4.759,0-8.82-3.143-10.27-7.443l-7.37,5.69C8.169,39.633,15.525,44,24,44z"/>
+                        <path fill="#1976D2" d="M43.611,20.083L43.595,20L42,20H24v8h11.303c-0.792,2.237-2.231,4.166-4.082,5.573l6.19,4.821C39.02,35.61,42.062,30.398,42.062,24C42.062,22.62,41.916,21.28,41.658,20H43.611z"/>
+                    </svg>
+                    
+                    <span class="font-semibold">Sign in with Google</span>
+                </a>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="/register" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                    Public registration form &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/_footer') %>

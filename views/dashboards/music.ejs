@@ -1,0 +1,37 @@
+<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+        <h1 class="text-3xl font-extrabold text-gray-900">Music Dashboard</h1>
+        <span class="mt-2 sm:mt-0 px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-pink-100 text-pink-800">
+            Role: <%= user.role %>
+        </span>
+    </div>
+    <div class="border-t border-gray-200 pt-6 mt-4">
+        <h2 class="text-2xl font-bold text-gray-800">Hello, <%= user.name %>!</h2>
+        <p class="mt-2 text-lg text-gray-600">
+            You are part of the music committee. You can view participant lists for music events here.
+        </p>
+        <div class="mt-8 space-y-4">
+            <div class="p-6 bg-pink-50 border border-pink-200 rounded-lg">
+                <h3 class="text-xl font-bold text-pink-900">View Music Participants</h3>
+                <p class="mt-2 text-sm text-pink-800 mb-4">
+                    Filter the list by event to see participants for your events.
+                </p>
+                <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                    <a href="/registrations?status=all" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-pink-600 hover:bg-pink-700">
+                        View All (Pre-fest)
+                    </a>
+                    <a href="/spot-registrations" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-700 hover:bg-gray-800">
+                        View On-Spot List
+                    </a>
+                </div>
+            </div>
+            <div class="p-6 bg-indigo-50 border border-indigo-200 rounded-lg">
+                <h3 class="text-xl font-bold text-indigo-900">View Uploaded Tracks</h3>
+                <p class="mt-2 text-sm text-indigo-800 mb-4">Download backing tracks uploaded by participants here.</p>
+                <a href="/uploaded-tracks" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
+                    Open Track List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

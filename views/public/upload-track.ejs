@@ -1,0 +1,149 @@
+<%- include('../partials/_header') %>
+
+<nav class="bg-white shadow-md">
+    <!-- ... (navbar code same hai) ... -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex justify-between h-16"><div class="flex"><div class="flex-shrink-0 flex items-center"><span class="font-bold text-xl text-blue-600">Upload Your Track</span></div></div><div class="flex items-center"><a href="/register" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Register</a></div></div></div>
+</nav>
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-lg shadow-lg">
+    <div>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        Upload Track/File
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        Apne event (Dance, Music, Fashion Show) ke liye file upload karein.
+      </p>
+    </div>
+    
+    <!-- 
+      Form se 'action' aur 'method' hata diya gaya hai.
+      Ab JavaScript isse handle karega.
+    -->
+    <form id="upload-form" enctype="multipart/form-data" class="mt-8 space-y-6">
+      
+      <!-- Verification Details -->
+      <div class="rounded-md shadow-sm -space-y-px">
+        <div>
+          <label for="uniqueId" class="sr-only">Unique Entry ID</label>
+          <input id="uniqueId" name="uniqueId" type="text" required class="form-input rounded-t-md" placeholder="Unique Entry ID (e.g., FEST-WEB-12345)">
+        </div>
+        <div>
+          <label for="email" class="sr-only">Email address</label>
+          <input id="email" name="email" type="email" required class="form-input rounded-b-md" placeholder="Email (Jo registration mein use kiya tha)">
+        </div>
+      </div>
+
+      <!-- File Upload -->
+      <div>
+        <label for="trackFile" class="block text-sm font-medium text-gray-700">Select File</label>
+        <input id="trackFile" name="trackFile" type="file" required class="mt-1 block w-full text-sm text-gray-500
+          file:mr-4 file:py-2 file:px-4
+          file:rounded-full file:border-0
+          file:text-sm file:font-semibold
+          file:bg-indigo-50 file:text-indigo-700
+          hover:file:bg-indigo-100
+        "/>
+        <p class="mt-1 text-xs text-gray-500">Allowed: mp3, mp4, wav, pdf, ppt, etc.</p>
+      </div>
+      
+      <!-- NAYA PROGRESS BAR YAHAN HAI -->
+      <div id="progress-container" class="w-full bg-gray-200 rounded-full hidden">
+        <div id="progress-bar" class="bg-indigo-600 text-xs font-medium text-blue-100 text-center p-0.5 leading-none rounded-full" style="width: 0%">
+          0%
+        </div>
+      </div>
+      
+      <div>
+        <button id="upload-btn" type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          Upload File
+        </button>
+      </div>
+      
+      <!-- Messages (Ab JS se control honge) -->
+      <p class="text-center text-sm" id="status-msg"></p>
+      
+    </form>
+  </div>
+</div>
+
+<script>
+  // Helper: CSS for form inputs
+  const formInputs = document.querySelectorAll('.form-input');
+  formInputs.forEach((input) => {
+    input.classList.add('appearance-none', 'relative', 'block', 'w-full', 'px-3', 'py-2', 'border', 'border-gray-300', 'placeholder-gray-500', 'text-gray-900', 'focus:outline-none', 'focus:ring-indigo-500', 'focus:border-indigo-500', 'focus:z-10', 'sm:text-sm');
+  });
+  
+  // --- NAYA UPLOAD LOGIC YAHAN HAI ---
+  
+  const uploadForm = document.getElementById('upload-form');
+  const uploadBtn = document.getElementById('upload-btn');
+  const statusMsg = document.getElementById('status-msg');
+  const progressContainer = document.getElementById('progress-container');
+  const progressBar = document.getElementById('progress-bar');
+
+  uploadForm.addEventListener('submit', (e) => {
+      e.preventDefault(); // Form ko submit hone se roko
+
+      const formData = new FormData(uploadForm);
+      const xhr = new XMLHttpRequest();
+
+      // UI setup
+      uploadBtn.disabled = true;
+      uploadBtn.innerText = 'Uploading...';
+      statusMsg.innerText = '';
+      progressContainer.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      progressBar.innerText = '0%';
+
+      // Progress listener
+      xhr.upload.addEventListener('progress', (e) => {
+          if (e.lengthComputable) {
+              const percent = Math.round((e.loaded / e.total) * 100);
+              progressBar.style.width = percent + '%';
+              progressBar.innerText = percent + '%';
+          }
+      });
+
+      // Error listener
+      xhr.addEventListener('error', () => {
+          showStatus('Upload failed. Please try again.', true);
+      });
+
+      // Success listener
+      xhr.addEventListener('load', () => {
+          uploadBtn.disabled = false;
+          uploadBtn.innerText = 'Upload File';
+          progressContainer.classList.add('hidden');
+
+          try {
+              const res = JSON.parse(xhr.responseText);
+              if (res.success) {
+                  showStatus(res.message, false);
+                  uploadForm.reset(); // Form ko reset kar do
+              } else {
+                  showStatus(res.error, true);
+              }
+          } catch (err) {
+              showStatus('An unknown error occurred.', true);
+          }
+      });
+
+      // Request bhejo
+      xhr.open('POST', '/upload-track');
+      xhr.send(formData);
+  });
+
+  function showStatus(message, isError) {
+      statusMsg.innerText = message;
+      if (isError) {
+          statusMsg.classList.remove('text-green-600');
+          statusMsg.classList.add('text-red-600');
+      } else {
+          statusMsg.classList.remove('text-red-600');
+          statusMsg.classList.add('text-green-600');
+      }
+  }
+</script>
+
+<%- include('../partials/_footer') %>

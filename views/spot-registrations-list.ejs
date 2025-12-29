@@ -1,0 +1,160 @@
+<%- include('partials/_header') %>
+<%- include('partials/_navbar', { festName: festName, user: currentUser }) %>
+
+<main class="max-w-7xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    
+    <div class="bg-white p-4 rounded-lg shadow mb-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-extrabold text-gray-900">On-Spot Registrations</h1>
+            <p class="text-sm text-gray-600 mt-1">Yeh list sirf un participants ki hai jo desk par register hue hain (Cash or Digital).</p>
+        </div>
+        <a href="/registrations" class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            View All Registrations
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="text-sm font-medium text-gray-500">Total On-Spot Registrations</h3>
+            <p class="mt-1 text-3xl font-semibold text-gray-900"><%= totalRegistrations %></p>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow">
+            <h3 class="text-sm font-medium text-gray-500">Total Checked-in (On-Spot)</h3>
+            <p class="mt-1 text-3xl font-semibold text-green-600"><%= totalCheckedIn %></p>
+        </div>
+    </div>
+
+    <!-- Filters & Export Button -->
+    <div class="bg-white p-4 rounded-lg shadow mb-6">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-end">
+            
+            <form method="GET" action="/spot-registrations" class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Event Filter -->
+                <div>
+                    <label for="event" class="block text-sm font-medium text-gray-700">Filter by Event</label>
+                    <select id="event" name="event" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm">
+                        <option value="all">All Events</option>
+                        <% allEvents.forEach(event => { %>
+                            <option value="<%= event._id %>" 
+                                <%= (currentFilters.event == event._id) ? 'selected' : '' %>>
+                                <%= event.name %> (<%= event.day %>)
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="md:self-end">
+                    <button type="submit" class="w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                        Apply Filters
+                    </button>
+                </div>
+            </form>
+
+            <!-- Export Button -->
+            <div class="mt-4 md:mt-0 md:ml-4 md:self-end">
+                <a href="/export-spot-registrations" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Download On-Spot Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="mb-4">
+        <input type="text" id="searchParticipant" 
+               class="appearance-none relative block w-full px-4 py-3 border border-gray-300 rounded-md"
+               placeholder="Live Search in results (by ID, Name, College, Phone, Email, Participants)...">
+    </div>
+    
+    <!-- Participants List (V3 Columns) -->
+    <div class="bg-white shadow overflow-hidden rounded-lg">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Coordinator / College</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Event</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Participants (Count)</th>
+                        <!-- NAYA COLUMN -->
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment Info</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment Type</th>
+                    </tr>
+                </thead>
+                <tbody id="participantTableBody" class="bg-white divide-y divide-gray-200">
+                    <% registrations.forEach(reg => { %>
+                        <tr class="participant-row">
+                            <!-- Column 1: Coordinator / College -->
+                            <td class="px-6 py-4 whitespace-nowrap searchable">
+                                <div class="text-sm font-medium text-gray-900"><%= reg.coordinatorName %></div>
+                                <div class="text-sm text-gray-500"><%= reg.collegeName %></div>
+                                <div class="text-xs text-green-600 font-semibold"><%= reg.uniqueEntryId %></div>
+                            </td>
+                            
+                            <!-- Column 2: Contact -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 searchable">
+                                <div><%= reg.email %></div>
+                                <div><%= reg.phone %></div>
+                            </td>
+                            
+                            <!-- Column 3: Event -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 searchable">
+                                <%= reg.event ? reg.event.name : 'N/A' %>
+                            </td>
+                            
+                            <!-- Column 4: Participants -->
+                            <td class="px-6 py-4 text-sm text-gray-600 searchable" style="min-width: 200px; white-space: normal;">
+                                <%= reg.participantsNames %>
+                                <span class="font-bold text-gray-900">(Total: <%= reg.participantsCount %>)</span>
+                            </td>
+
+                            <!-- Column 5: Payment Info (NAYA) -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 searchable">
+                                <div class="font-medium text-gray-900">Rs. <%= reg.amountPaid %></div>
+                                <div class="text-xs text-gray-400 select-all"><%= reg.paymentId %></div>
+                            </td>
+                            
+                            <!-- Column 6: Payment Type -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <% if (reg.paymentId === 'ON_SPOT_CASH') { %>
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                        Cash
+                                    </span>
+                                <% } else { %>
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                        Digital
+                                    </span>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    <% if (registrations.length === 0) { %>
+                        <tr><td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">Abhi tak koi On-Spot registration nahi hua hai.</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Live Filter Script -->
+<script>
+    document.getElementById('searchParticipant').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelectorAll('#participantTableBody tr.participant-row');
+        rows.forEach(row => {
+            let cells = row.querySelectorAll('.searchable');
+            let found = false;
+            cells.forEach(cell => {
+                let text = cell.textContent || cell.innerText;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    found = true;
+                }
+            });
+            if (found) { row.style.display = ""; } 
+            else { row.style.display = "none"; }
+        });
+    });
+</script>
+

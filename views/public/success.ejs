@@ -1,0 +1,116 @@
+<%- include('../partials/_header') %>
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex"><div class="flex-shrink-0 flex items-center"><span class="font-bold text-xl text-blue-600">Fest Registration</span></div></div>
+            <div class="flex items-center"><a href="/" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">&larr; Home</a></div>
+        </div>
+    </div>
+</nav>
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-6 bg-white p-10 rounded-lg shadow-lg text-center">
+    
+    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+      <svg class="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+    </div>
+
+    <h2 class="text-3xl font-extrabold text-gray-900">
+      Registration Successful!
+    </h2>
+    
+    <p class="text-gray-600">
+        Thank you, <%= registration.coordinatorName %>. Your registration for <strong><%= registration.event.name %></strong> is confirmed.
+    </p>
+
+    <!-- Unique ID -->
+    <div class="border-t border-b border-gray-200 py-4">
+        <p class="text-sm font-medium text-gray-500">Your Unique Entry ID is:</p>
+        <p class="text-2xl font-bold text-indigo-600 bg-indigo-50 p-2 rounded-md" style="font-size: 1.75rem; font-weight: 700;">
+           <%= registration.uniqueEntryId %>
+        </p>
+        <p class="mt-2 text-sm text-red-600 font-medium">
+            Please save this ID and your Email. You will need it for Track Uploads and Check-in.
+        </p>
+    </div>
+
+    <!-- Track Upload -->
+    <div class="bg-indigo-50 p-4 rounded-md border border-indigo-200">
+        <h3 class="text-lg font-bold text-indigo-900">Need to Upload a Track?</h3>
+        <p class="mt-1 text-sm text-indigo-700">
+            If your event (Dance, Music, etc.) requires an audio/video file, upload it here.
+        </p>
+        <a href="/upload-track" target="_blank" 
+           class="mt-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+            Go to Upload Page
+        </a>
+    </div>
+
+    <!-- Details -->
+    <div class="text-left text-sm text-gray-700 space-y-2">
+        <p><strong>Coordinator:</strong> <%= registration.coordinatorName %></p>
+        <p><strong>College:</strong> <%= registration.collegeName %></p>
+        <p><strong>Total Participants:</strong> <%= registration.participantsCount %></p>
+        <p><strong>Participant Names:</strong> <%= registration.participantsNames %></p>
+        <p><strong>Amount Paid:</strong> Rs. <%= registration.amountPaid %></p>
+        <p><strong>Payment ID:</strong> <%= registration.paymentId %></p>
+    </div>
+
+    <button id="download-pdf" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+        Download Receipt (PDF)
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    document.getElementById('download-pdf').addEventListener('click', function() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF(); 
+        
+        // Naye fields
+        const festName = "ZEST 2K25 - HUNGAMA";
+        const uniqueId = "<%= registration.uniqueEntryId %>";
+        const name = "<%= registration.coordinatorName %>";
+        const college = "<%= registration.collegeName %>";
+        const eventName = "<%= registration.event.name %>";
+        const amount = "Rs. <%= registration.amountPaid %>";
+        const paymentId = "<%= registration.paymentId %>";
+        const regDate = "<%= new Date(registration.registeredAt).toLocaleDateString('en-IN') %>";
+        const participants = "<%= registration.participantsNames %>";
+        const count = "<%= registration.participantsCount %>";
+        
+        doc.setFontSize(22); doc.setFont('helvetica', 'bold');
+        doc.text(festName, 105, 20, { align: 'center' });
+        
+        doc.setFontSize(16); doc.setFont('helvetica', 'bold');
+        doc.text("Fest ID (Unique Entry ID): " + uniqueId, 20, 40);
+
+        doc.setFontSize(12); doc.setFont('helvetica', 'normal');
+        doc.text("Coordinator Name: " + name, 20, 55);
+        doc.text("College: " + college, 20, 65);
+        doc.text("Event: " + eventName, 20, 75);
+        doc.text("Amount Paid: " + amount, 20, 85);
+        
+        doc.setLineWidth(0.5); doc.line(20, 95, 190, 95); // (x1, y1, x2, y2)
+
+        // Naye fields add kiye
+        doc.text("Total Participants: " + count, 20, 105);
+        
+        // Auto-wrapping logic for long participant names
+        const splitNames = doc.splitTextToSize("Participant Names: " + participants, 170); // 170 width
+        doc.text(splitNames, 20, 115);
+        
+        let newY = 115 + (splitNames.length * 10); // Calculate new Y position
+        
+        doc.setFontSize(10);
+        doc.text("Payment ID: " + paymentId, 20, newY);
+        doc.text("Registration Date: " + regDate, 20, newY + 10);
+
+        doc.setFont('helvetica', 'italic');
+        doc.text("This is a computer-generated receipt.", 105, newY + 25, { align: 'center' });
+        
+        doc.save(`ZEST_Receipt_${uniqueId}.pdf`);
+    });
+</script>
+<%- include('../partials/_footer') %>

@@ -1,0 +1,145 @@
+<%- include('../partials/_header') %>
+
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="font-bold text-xl text-blue-600">FestCoord - Admin</span>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <!-- currentUser variable hum route/index.js se pass kar rahe hain -->
+                <a href="/dashboard" class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">
+                    Back to Dashboard
+                </a>
+                <a href="/auth/logout" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-md text-sm font-medium">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <div class="px-4 py-6 sm:px-0">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-900">Manage User Roles</h1>
+                
+                <!-- Search Box -->
+                <div>
+                    <label for="searchUser" class="sr-only">Search Users</label>
+                    <input type="text" id="searchUser" 
+                           class="appearance-none relative block px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                           placeholder="Search by name or email...">
+                </div>
+            </div>
+            
+            <div class="bg-white shadow overflow-hidden rounded-lg">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Name
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Email
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Current Role
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Assign New Role
+                                </th>
+                            </tr>
+                        </thead>
+                        <!-- ID 'userTableBody' add kiya hai filtering ke liye -->
+                        <tbody id="userTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Loop variable ko 'listUser' rakha hai conflict se bachne ke liye -->
+                            <% users.forEach(listUser => { %>
+                                <!-- Har row ko ek class 'user-row' di hai -->
+                                <tr class="user-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 searchable">
+                                        <%= listUser.name %>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 searchable">
+                                        <%= listUser.email %>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            <!-- 
+                                                --- YAHAN ERROR THA ---
+                                                Ab yeh ek single EJS block hai.
+                                            -->
+                                            <% if (listUser.role === 'core') { %>
+                                                bg-red-100 text-red-800
+                                            <% } else if (listUser.role === 'student') { %>
+                                                bg-gray-100 text-gray-800
+                                            <% } else { %>
+                                                bg-green-100 text-green-800
+                                            <% } %>
+                                        ">
+                                            <%= listUser.role %>
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                        <!-- Update Role Form -->
+                                        <form action="/update-role/<%= listUser._id %>" method="POST" class="flex items-center">
+                                            <select name="role" class="block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                                <% roles.forEach(role => { %>
+                                                    <option value="<%= role %>" <%= listUser.role === role ? 'selected' : '' %>>
+                                                        <%= role.charAt(0).toUpperCase() + role.slice(1) %>
+                                                    </option>
+                                                <% }) %>
+                                            </select>
+                                            
+                                            <button type="submit" 
+                                                    class="ml-2 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700
+                                                    <% if (listUser.id === currentUser.id) { %> disabled:opacity-50 cursor-not-allowed bg-gray-400 hover:bg-gray-400 <% } %>"
+                                                    <% if (listUser.id === currentUser.id) { %> disabled <% } %>>
+                                                Update
+                                            </button>
+                                        </form>
+                                        
+                                        <% if (listUser.id === currentUser.id) { %>
+                                            <p class="text-xs text-gray-500 mt-1">(Aap khud ka role change nahi kar sakte)</p>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Live Filter Script -->
+<script>
+    document.getElementById('searchUser').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelectorAll('#userTableBody tr.user-row');
+
+        rows.forEach(row => {
+            // Humne name aur email cell dono ko 'searchable' class di hai
+            let searchCells = row.querySelectorAll('.searchable');
+            let nameCell = searchCells[0];
+            let emailCell = searchCells[1];
+            
+            if (nameCell || emailCell) {
+                let nameText = nameCell.textContent || nameCell.innerText;
+                let emailText = emailCell.textContent || emailCell.innerText;
+                
+                if (nameText.toUpperCase().indexOf(filter) > -1 || emailText.toUpperCase().indexOf(filter) > -1) {
+                    row.style.display = ""; // Row dikhao
+                } else {
+                    row.style.display = "none"; // Row chupao
+                }
+            }
+        });
+    });
+</script>
+
